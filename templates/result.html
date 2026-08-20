@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block extra_style %}
+<style>
+.result-wrap { animation: resultIn 0.9s cubic-bezier(0.16,1,0.3,1) both; }
+@keyframes resultIn { from{opacity:0;transform:translateY(30px);} to{opacity:1;transform:translateY(0);} }
+
+/* ── REVEAL HEADER ── */
+.reveal-header { text-align: center; margin-bottom: 44px; }
+
+.crystal-ball {
+    width: 130px; height: 130px; border-radius: 50%;
+    margin: 0 auto 24px;
+    background: radial-gradient(circle at 38% 35%,
+        rgba(245,158,11,0.95) 0%,
+        rgba(192,38,211,0.75) 30%,
+        rgba(107,33,168,0.8) 60%,
+        rgba(20,8,40,0.95) 90%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 64px;
+    box-shadow:
+        0 0 50px rgba(245,158,11,0.7),
+        0 0 100px rgba(192,38,211,0.45),
+        0 0 180px rgba(107,33,168,0.25);
+    animation: revealGlow 2s ease-in-out infinite;
+}
+@keyframes revealGlow {
+    0%,100% { box-shadow: 0 0 50px rgba(245,158,11,0.7), 0 0 100px rgba(192,38,211,0.45); }
+    50%      { box-shadow: 0 0 70px rgba(245,158,11,0.95), 0 0 140px rgba(192,38,211,0.65); }
+}
+
+.reveal-title {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(20px, 4vw, 32px);
+    background: linear-gradient(135deg, var(--gold), var(--magenta), var(--teal));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 8px; letter-spacing: 1px;
+}
+.reveal-sub {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* ── DISEASE CARDS ── */
+.disease-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(32px);
+    border-radius: 24px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(139,47,201,0.20);
+    box-shadow: 0 16px 60px rgba(0,0,0,0.5), 0 0 60px rgba(107,33,168,0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: cardSlideIn 0.6s cubic-bezier(0.16,1,0.3,1) both;
+}
+.disease-card:nth-child(1) { animation-delay: 0.1s; }
+.disease-card:nth-child(2) { animation-delay: 0.25s; border-color: rgba(139,47,201,0.12); opacity: 0.88; }
+.disease-card:nth-child(3) { animation-delay: 0.4s;  border-color: rgba(139,47,201,0.08); opacity: 0.72; }
+@keyframes cardSlideIn { from{opacity:0;transform:translateX(-20px);} to{opacity:1;transform:translateX(0);} }
+.disease-card:hover { transform: translateY(-3px); box-shadow: 0 20px 70px rgba(0,0,0,0.6), 0 0 80px rgba(107,33,168,0.15); }
+
+/* Card header */
+.dc-header {
+    padding: 24px 28px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(139,47,201,0.12);
+    position: relative;
+}
+.dc-header::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    background: linear-gradient(180deg, var(--violet), var(--magenta));
+    border-radius: 24px 0 0 0;
+}
+.dc-rank {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 4px;
+}
+.dc-disease {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(16px, 2.5vw, 22px); font-weight: 600;
+    color: var(--white);
+}
+.dc-prob-wrap { text-align: center; }
+.dc-prob {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 32px; font-weight: 700;
+    background: linear-gradient(135deg, var(--gold), var(--magenta));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    line-height: 1;
+}
+.dc-prob-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+
+/* Prob bar */
+.dc-bar-wrap { padding: 12px 28px; }
+.dc-bar-track { height: 4px; background: rgba(139,47,201,0.12); border-radius: 4px; overflow: hidden; }
+.dc-bar-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--violet), var(--magenta), var(--gold));
+    box-shadow: 0 0 10px rgba(192,38,211,0.5);
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* Doctor tag */
+.dc-doctor {
+    padding: 10px 28px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 12.5px; color: var(--teal);
+    border-bottom: 1px solid rgba(139,47,201,0.10);
+}
+.dc-doctor i { font-size: 14px; }
+.dc-doctor strong { color: var(--white); }
+
+/* Advice bullets */
+.dc-advice { padding: 20px 28px 24px; }
+.advice-title {
+    font-family: 'Cinzel', serif;
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+}
+.advice-title::after { content: ''; flex: 1; height: 1px; background: rgba(139,47,201,0.15); }
+
+.bullet-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.bullet-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: 13.5px; line-height: 1.65; color: rgba(248,244,255,0.80);
+    padding: 10px 14px; border-radius: 12px;
+    background: rgba(139,47,201,0.07);
+    border: 1px solid rgba(139,47,201,0.10);
+    transition: background 0.2s;
+}
+.bullet-item:hover { background: rgba(139,47,201,0.13); }
+.bullet-icon {
+    width: 24px; height: 24px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(245,158,11,0.15); color: var(--gold); font-size: 11px; margin-top: 1px;
+}
+
+/* ── ACTIONS ── */
+.actions {
+    display: flex; gap: 14px; margin-top: 32px; flex-wrap: wrap;
+}
+.act-btn {
+    flex: 1; min-width: 180px; padding: 16px 24px; border-radius: 16px; border: none;
+    font-family: 'Cinzel', serif; font-size: 12px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+    text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform 0.3s cubic-bezier(0.175,0.885,0.32,1.275), box-shadow 0.3s;
+    position: relative; overflow: hidden;
+}
+.act-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, transparent 60%);
+}
+.act-btn:hover { transform: translateY(-4px); }
+
+.act-primary {
+    background: linear-gradient(135deg, var(--violet), var(--magenta));
+    color: #fff;
+    box-shadow: 0 6px 28px rgba(192,38,211,0.4);
+}
+.act-primary:hover { box-shadow: 0 12px 40px rgba(192,38,211,0.6); }
+
+.act-secondary {
+    background: rgba(139,47,201,0.15);
+    border: 1px solid rgba(139,47,201,0.30);
+    color: var(--white);
+}
+.act-secondary:hover { background: rgba(139,47,201,0.25); }
+
+/* ── DISCLAIMER ── */
+.result-disclaimer {
+    margin-top: 24px;
+    padding: 14px 20px; border-radius: 12px;
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.15);
+    font-size: 11.5px; color: rgba(248,244,255,0.45);
+    text-align: center; line-height: 1.7;
+}
+.result-disclaimer i { color: var(--gold); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-wrap">
+
+    <!-- Reveal Header -->
+    <div class="reveal-header">
+        <div class="crystal-ball">🔮</div>
+        <h2 class="reveal-title">The Oracle Has Spoken</h2>
+        <p class="reveal-sub">✦ &nbsp; Diagnosis Complete &nbsp; ✦</p>
+    </div>
+
+    <!-- Disease Cards -->
+    {% for r in results %}
+    <div class="disease-card">
+
+        <div class="dc-header">
+            <div>
+                <div class="dc-rank">
+                    {% if loop.index == 1 %}⭐ Primary Diagnosis
+                    {% elif loop.index == 2 %}◆ Possible Alternative
+                    {% else %}◇ Less Likely
+                    {% endif %}
+                </div>
+                <div class="dc-disease">{{ r.disease }}</div>
+            </div>
+            <div class="dc-prob-wrap">
+                <div class="dc-prob">{{ r.probability }}%</div>
+                <div class="dc-prob-label">Confidence</div>
+            </div>
+        </div>
+
+        <div class="dc-bar-wrap">
+            <div class="dc-bar-track">
+                <div class="dc-bar-fill" style="width: {{ r.probability }}%"></div>
+            </div>
+        </div>
+
+        <div class="dc-doctor">
+            <i class="fas fa-user-md"></i>
+            Consult a <strong>&nbsp;{{ r.doctor }}</strong>
+        </div>
+
+        <div class="dc-advice">
+            <div class="advice-title">
+                <i class="fas fa-scroll" style="color:var(--gold);"></i>
+                Oracle's Guidance
+            </div>
+            <ul class="bullet-list">
+                {% set icons = ['fa-stethoscope','fa-shield-halved','fa-heart-pulse','fa-pills','fa-triangle-exclamation'] %}
+                {% for bullet in r.bullets %}
+                <li class="bullet-item">
+                    <div class="bullet-icon">
+                        <i class="fas {{ icons[loop.index0 % icons|length] }}"></i>
+                    </div>
+                    {{ bullet }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </div>
+    {% endfor %}
+
+    <!-- Actions -->
+    <div class="actions">
+        <a href="/start" class="act-btn act-primary">
+            <i class="fas fa-rotate"></i>
+            Consult Again
+        </a>
+        <a href="/" class="act-btn act-secondary">
+            <i class="fas fa-home"></i>
+            Return to Oracle
+        </a>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="result-disclaimer">
+        <i class="fas fa-triangle-exclamation"></i>
+        &nbsp; The Oracle's wisdom is <strong>for informational purposes only</strong>.
+        Always consult a qualified medical professional for diagnosis and treatment.
+        Do not delay seeking medical advice based on this result.
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+// Animate bars after load
+window.addEventListener('load', () => {
+    document.querySelectorAll('.dc-bar-fill').forEach(bar => {
+        const w = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => { bar.style.width = w; }, 300);
+    });
+});
+</script>
+{% endblock %}

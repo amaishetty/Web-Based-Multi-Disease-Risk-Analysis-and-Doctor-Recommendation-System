@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block extra_style %}
+<style>
+.no-result-wrap {
+    text-align: center;
+    animation: fadeIn 0.8s ease both;
+}
+@keyframes fadeIn { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
+
+.confused-orb {
+    width: 130px; height: 130px; border-radius: 50%;
+    margin: 0 auto 28px;
+    background: radial-gradient(circle at 38% 35%,
+        rgba(100,116,139,0.9) 0%,
+        rgba(51,65,85,0.85) 40%,
+        rgba(15,23,42,0.95) 80%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 64px;
+    box-shadow: 0 0 40px rgba(100,116,139,0.4), 0 0 80px rgba(51,65,85,0.2);
+    animation: dimGlow 3s ease-in-out infinite;
+}
+@keyframes dimGlow {
+    0%,100%{box-shadow:0 0 40px rgba(100,116,139,0.4);} 50%{box-shadow:0 0 55px rgba(100,116,139,0.6);}
+}
+
+.no-title {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(20px, 4vw, 30px);
+    color: var(--white); margin-bottom: 10px; letter-spacing: 0.5px;
+}
+.no-sub {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 20px;
+}
+.no-desc {
+    font-size: 15px; line-height: 1.85; color: rgba(248,244,255,0.6);
+    max-width: 460px; margin: 0 auto 36px;
+}
+
+.no-card {
+    background: var(--card-bg); backdrop-filter: blur(32px);
+    border: 1px solid rgba(139,47,201,0.18); border-radius: 24px;
+    padding: 32px 36px; margin-bottom: 28px;
+    text-align: left;
+}
+.no-card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+}
+.no-card-title i { color: var(--gold); }
+.no-suggestion {
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: 13.5px; color: rgba(248,244,255,0.75); line-height: 1.7;
+    margin-bottom: 12px; padding-bottom: 12px;
+    border-bottom: 1px solid rgba(139,47,201,0.10);
+}
+.no-suggestion:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.no-suggestion i { color: var(--teal); margin-top: 3px; flex-shrink: 0; }
+
+.actions { display: flex; gap: 14px; flex-wrap: wrap; }
+.act-btn {
+    flex: 1; min-width: 160px; padding: 16px 24px; border-radius: 16px; border: none;
+    font-family: 'Cinzel', serif; font-size: 12px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+    text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform 0.3s cubic-bezier(0.175,0.885,0.32,1.275), box-shadow 0.3s;
+}
+.act-primary {
+    background: linear-gradient(135deg, var(--violet), var(--magenta));
+    color: #fff; box-shadow: 0 6px 28px rgba(192,38,211,0.4);
+}
+.act-primary:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(192,38,211,0.6); }
+.act-secondary {
+    background: rgba(139,47,201,0.12); border: 1px solid rgba(139,47,201,0.28); color: var(--white);
+}
+.act-secondary:hover { background: rgba(139,47,201,0.22); transform: translateY(-4px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="no-result-wrap">
+
+    <div class="confused-orb">🌫️</div>
+
+    <h2 class="no-title">The Mists Are Unclear</h2>
+    <p class="no-sub">✦ &nbsp; The Oracle Could Not Determine &nbsp; ✦</p>
+    <p class="no-desc">
+        The Oracle could not identify a condition from the symptoms provided.
+        This may mean your symptoms are very mild, non-specific, or a combination
+        the Oracle has not encountered before.
+    </p>
+
+    <div class="no-card">
+        <div class="no-card-title"><i class="fas fa-scroll"></i> The Oracle Recommends</div>
+        <div class="no-suggestion">
+            <i class="fas fa-user-md"></i>
+            Visit a General Physician for a thorough in-person evaluation.
+        </div>
+        <div class="no-suggestion">
+            <i class="fas fa-clipboard-list"></i>
+            Keep a symptom diary — track what you feel, when, and how severe.
+        </div>
+        <div class="no-suggestion">
+            <i class="fas fa-heart-pulse"></i>
+            Monitor for new or worsening symptoms over the next 24–48 hours.
+        </div>
+        <div class="no-suggestion">
+            <i class="fas fa-triangle-exclamation"></i>
+            Seek emergency care immediately if you experience chest pain, difficulty breathing, or loss of consciousness.
+        </div>
+    </div>
+
+    <div class="actions">
+        <a href="/start" class="act-btn act-primary">
+            <i class="fas fa-rotate"></i> Try Again
+        </a>
+        <a href="/" class="act-btn act-secondary">
+            <i class="fas fa-home"></i> Home
+        </a>
+    </div>
+
+</div>
+{% endblock %}

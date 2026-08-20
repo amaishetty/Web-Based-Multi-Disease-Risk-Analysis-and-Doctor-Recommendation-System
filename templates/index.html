@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block extra_style %}
+<style>
+.hero {
+    text-align: center;
+    animation: heroIn 1s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes heroIn {
+    from { opacity:0; transform:translateY(40px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── ORB ── */
+.orb-container {
+    position: relative;
+    width: 220px; height: 220px;
+    margin: 0 auto 36px;
+}
+.orb {
+    width: 220px; height: 220px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%,
+        rgba(192,38,211,0.9) 0%,
+        rgba(107,33,168,0.75) 35%,
+        rgba(30,10,60,0.9) 70%,
+        rgba(4,2,12,1) 100%);
+    box-shadow:
+        0 0 60px rgba(139,47,201,0.7),
+        0 0 120px rgba(192,38,211,0.4),
+        0 0 200px rgba(107,33,168,0.25),
+        inset 0 0 40px rgba(245,158,11,0.15);
+    animation: orbPulse 4s ease-in-out infinite;
+    position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+.orb:hover { transform: scale(1.05); }
+.orb-face {
+    font-size: 72px;
+    filter: drop-shadow(0 0 12px rgba(245,158,11,0.8));
+    animation: faceBob 3s ease-in-out infinite;
+}
+@keyframes orbPulse {
+    0%,100% { box-shadow: 0 0 60px rgba(139,47,201,0.7), 0 0 120px rgba(192,38,211,0.4), 0 0 200px rgba(107,33,168,0.25); }
+    50%      { box-shadow: 0 0 80px rgba(139,47,201,0.9), 0 0 160px rgba(192,38,211,0.55), 0 0 260px rgba(107,33,168,0.35); }
+}
+@keyframes faceBob {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+
+/* Orbit rings */
+.ring {
+    position: absolute; border-radius: 50%;
+    border: 1px solid; animation: spinRing linear infinite;
+    top: 50%; left: 50%; transform-origin: center center;
+}
+.ring-1 {
+    width: 260px; height: 260px;
+    margin-top: -130px; margin-left: -130px;
+    border-color: rgba(139,47,201,0.30);
+    animation-duration: 18s;
+}
+.ring-2 {
+    width: 310px; height: 310px;
+    margin-top: -155px; margin-left: -155px;
+    border-color: rgba(245,158,11,0.18);
+    border-style: dashed;
+    animation-duration: 28s; animation-direction: reverse;
+}
+.ring-3 {
+    width: 360px; height: 360px;
+    margin-top: -180px; margin-left: -180px;
+    border-color: rgba(6,182,212,0.12);
+    animation-duration: 38s;
+}
+@keyframes spinRing { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+
+/* Glow dot on ring */
+.ring-dot {
+    position: absolute; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--gold); box-shadow: 0 0 10px var(--gold);
+    top: 0; left: 50%; margin-left: -3.5px; margin-top: -3.5px;
+}
+
+/* ── TITLE ── */
+.oracle-title {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #f59e0b, #c026d3, #8b2fc9, #06b6d4);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    line-height: 1.2; margin-bottom: 14px;
+    text-shadow: none;
+    letter-spacing: 1px;
+}
+.oracle-tagline {
+    font-size: 15px; color: var(--muted); letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 8px;
+}
+.oracle-desc {
+    font-size: 15px; line-height: 1.9; color: rgba(248,244,255,0.7);
+    max-width: 520px; margin: 0 auto 40px;
+}
+
+/* ── POWERS LIST ── */
+.powers {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 44px;
+}
+.power-pill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 18px; border-radius: 50px;
+    background: rgba(139,47,201,0.15);
+    border: 1px solid rgba(139,47,201,0.30);
+    font-size: 12px; color: rgba(248,244,255,0.80);
+    letter-spacing: 0.5px;
+}
+.power-pill i { color: var(--gold); font-size: 12px; }
+
+/* ── CTA BUTTON ── */
+.cta-btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 18px 48px; border-radius: 60px;
+    font-family: 'Cinzel', serif;
+    font-size: 14px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+    text-decoration: none; color: var(--deep);
+    background: linear-gradient(135deg, var(--gold), #fbbf24, var(--gold-dim));
+    box-shadow: 0 0 40px rgba(245,158,11,0.5), 0 8px 32px rgba(0,0,0,0.4);
+    transition: transform 0.35s cubic-bezier(0.175,0.885,0.32,1.275), box-shadow 0.35s;
+    animation: ctaPulse 3s ease-in-out infinite;
+    position: relative; overflow: hidden;
+}
+.cta-btn::after {
+    content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shimmer 3s ease-in-out infinite;
+}
+@keyframes shimmer { 0%,100%{left:-100%;} 50%{left:160%;} }
+@keyframes ctaPulse {
+    0%,100% { box-shadow: 0 0 40px rgba(245,158,11,0.5), 0 8px 32px rgba(0,0,0,0.4); }
+    50%      { box-shadow: 0 0 60px rgba(245,158,11,0.75), 0 12px 40px rgba(0,0,0,0.5); }
+}
+.cta-btn:hover { transform: translateY(-6px) scale(1.03); }
+.cta-btn i { font-size: 18px; }
+
+/* ── DISCLAIMER ── */
+.disclaimer {
+    margin-top: 28px; font-size: 11px; color: rgba(248,244,255,0.28);
+    letter-spacing: 1px; text-transform: uppercase;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+
+    <!-- Mystical Orb -->
+    <div class="orb-container">
+        <div class="ring ring-1"><div class="ring-dot"></div></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="orb">
+            <span class="orb-face">🔮</span>
+        </div>
+    </div>
+
+    <p class="oracle-tagline">The Mystical Symptom Oracle</p>
+    <h1 class="oracle-title">I Know What<br>Ails You</h1>
+    <p class="oracle-desc">
+        Think of your symptoms. Answer truthfully. The Oracle reads your body's signals
+        and reveals the illness hidden within — with the wisdom of a thousand doctors.
+    </p>
+
+    <div class="powers">
+        <div class="power-pill"><i class="fas fa-brain"></i> AI-Powered Diagnosis</div>
+        <div class="power-pill"><i class="fas fa-question-circle"></i> Up to 20 Questions</div>
+        <div class="power-pill"><i class="fas fa-shield-halved"></i> 40+ Conditions</div>
+        <div class="power-pill"><i class="fas fa-bolt"></i> Instant Results</div>
+    </div>
+
+    <a href="/start" class="cta-btn">
+        <i class="fas fa-eye"></i>
+        Begin the Reading
+    </a>
+
+    <p class="disclaimer">&#9888; For informational purposes only · Not a substitute for medical advice</p>
+
+</div>
+{% endblock %}

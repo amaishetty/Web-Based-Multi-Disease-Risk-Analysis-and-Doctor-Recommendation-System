@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}Oracle Consultation — Question {{ q_num }}{% endblock %}
+
+{% block extra_style %}
+<style>
+
+/* ── PROGRESS BAR ── */
+.progress-track {
+    width: 100%; height: 4px;
+    background: rgba(139,47,201,0.15);
+    border-radius: 4px; margin-bottom: 48px;
+    overflow: hidden; position: relative;
+}
+.progress-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--violet), var(--magenta), var(--gold));
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 0 12px rgba(192,38,211,0.6);
+    position: relative;
+}
+.progress-fill::after {
+    content: ''; position: absolute; right: 0; top: -2px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 10px var(--gold), 0 0 20px rgba(245,158,11,0.5);
+}
+
+/* ── COUNTER ── */
+.q-counter {
+    text-align: center; margin-bottom: 32px;
+    font-family: 'Cinzel', serif;
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--muted);
+}
+.q-counter span { color: var(--gold); font-size: 14px; }
+
+/* ── ORACLE CARD ── */
+.oracle-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(32px);
+    border: 1px solid rgba(139,47,201,0.25);
+    border-radius: 28px;
+    padding: 48px 44px 40px;
+    text-align: center;
+    position: relative; overflow: hidden;
+    box-shadow:
+        0 0 0 1px rgba(192,38,211,0.08) inset,
+        0 24px 80px rgba(0,0,0,0.6),
+        0 0 80px rgba(107,33,168,0.15);
+    animation: cardReveal 0.7s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes cardReveal {
+    from { opacity:0; transform:scale(0.92) translateY(20px); }
+    to   { opacity:1; transform:scale(1) translateY(0); }
+}
+
+/* Shimmer top */
+.oracle-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--violet), var(--magenta), var(--gold), var(--magenta), var(--violet), transparent);
+    animation: shimmerLine 3s linear infinite;
+    background-size: 200% 100%;
+}
+@keyframes shimmerLine { 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+
+/* Corner sparkles */
+.oracle-card::after {
+    content: '✦';
+    position: absolute; top: 20px; right: 24px;
+    font-size: 18px; color: rgba(245,158,11,0.4);
+    animation: sparkle 2.5s ease-in-out infinite;
+}
+@keyframes sparkle { 0%,100%{opacity:0.4;transform:scale(1) rotate(0deg);} 50%{opacity:1;transform:scale(1.3) rotate(20deg);} }
+
+/* ── GENIE AVATAR ── */
+.genie-wrap {
+    position: relative;
+    width: 110px; height: 110px;
+    margin: 0 auto 28px;
+}
+.genie-orb {
+    width: 110px; height: 110px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%,
+        rgba(192,38,211,0.85) 0%,
+        rgba(107,33,168,0.7) 40%,
+        rgba(20,8,40,0.95) 75%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 52px;
+    box-shadow:
+        0 0 30px rgba(139,47,201,0.7),
+        0 0 60px rgba(192,38,211,0.35),
+        inset 0 0 20px rgba(245,158,11,0.12);
+    animation: genieGlow 3s ease-in-out infinite;
+}
+@keyframes genieGlow {
+    0%,100% { box-shadow: 0 0 30px rgba(139,47,201,0.7), 0 0 60px rgba(192,38,211,0.35); }
+    50%      { box-shadow: 0 0 45px rgba(139,47,201,0.9), 0 0 90px rgba(192,38,211,0.5); }
+}
+
+/* Thinking dots orbit */
+.thinking-dot {
+    position: absolute; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--gold); box-shadow: 0 0 8px var(--gold);
+    animation: orbit linear infinite;
+    top: 50%; left: 50%;
+    transform-origin: 0 0;
+}
+.thinking-dot:nth-child(1) { animation-duration: 2.5s; --r: 62px; --offset: 0deg; }
+.thinking-dot:nth-child(2) { animation-duration: 2.5s; --r: 62px; --offset: 120deg; background: var(--teal); box-shadow: 0 0 8px var(--teal); }
+.thinking-dot:nth-child(3) { animation-duration: 2.5s; --r: 62px; --offset: 240deg; background: var(--magenta); box-shadow: 0 0 8px var(--magenta); }
+@keyframes orbit {
+    from { transform: rotate(var(--offset)) translateX(var(--r)); }
+    to   { transform: rotate(calc(var(--offset) + 360deg)) translateX(var(--r)); }
+}
+
+/* ── THINKING TEXT ── */
+.thinking-text {
+    font-family: 'Cinzel', serif;
+    font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 18px;
+    animation: breathe 2s ease-in-out infinite;
+}
+@keyframes breathe { 0%,100%{opacity:0.5;} 50%{opacity:1;} }
+
+/* ── QUESTION BUBBLE ── */
+.question-bubble {
+    position: relative;
+    background: rgba(107,33,168,0.15);
+    border: 1px solid rgba(139,47,201,0.30);
+    border-radius: 20px;
+    padding: 26px 32px;
+    margin-bottom: 36px;
+}
+.question-bubble::before {
+    content: '"';
+    position: absolute; top: -20px; left: 28px;
+    font-size: 64px; color: rgba(192,38,211,0.25);
+    font-family: Georgia, serif; line-height: 1;
+}
+
+.question-text {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(16px, 2.5vw, 22px);
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.55;
+    letter-spacing: 0.3px;
+}
+
+/* ── ANSWER BUTTONS ── */
+.answers {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px; margin-bottom: 24px;
+}
+.ans-btn {
+    padding: 16px 10px; border: none; border-radius: 16px;
+    font-family: 'Cinzel', serif;
+    font-size: 13px; font-weight: 600; letter-spacing: 1.5px;
+    text-transform: uppercase; cursor: pointer;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s cubic-bezier(0.175,0.885,0.32,1.275), box-shadow 0.3s;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.ans-btn i { font-size: 20px; }
+.ans-btn::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 60%);
+    pointer-events: none;
+}
+.ans-btn:hover { transform: translateY(-5px) scale(1.03); }
+.ans-btn:active { transform: translateY(-1px); }
+
+/* YES */
+.ans-yes {
+    background: linear-gradient(145deg, #16a34a, #22c55e);
+    color: #fff;
+    box-shadow: 0 5px 24px rgba(34,197,94,0.35);
+}
+.ans-yes:hover { box-shadow: 0 10px 36px rgba(34,197,94,0.55); }
+
+/* NO */
+.ans-no {
+    background: linear-gradient(145deg, #b91c1c, #ef4444);
+    color: #fff;
+    box-shadow: 0 5px 24px rgba(239,68,68,0.35);
+}
+.ans-no:hover { box-shadow: 0 10px 36px rgba(239,68,68,0.55); }
+
+/* UNSURE */
+.ans-maybe {
+    background: linear-gradient(145deg, #92400e, #f59e0b);
+    color: #fff;
+    box-shadow: 0 5px 24px rgba(245,158,11,0.35);
+}
+.ans-maybe:hover { box-shadow: 0 10px 36px rgba(245,158,11,0.55); }
+
+/* ── STATS ROW ── */
+.stats-row {
+    display: flex; align-items: center; justify-content: center; gap: 28px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(139,47,201,0.15);
+}
+.stat-item { text-align: center; }
+.stat-num {
+    font-family: 'Cinzel', serif;
+    font-size: 20px; font-weight: 600;
+    color: var(--gold);
+}
+.stat-lbl { font-size: 9px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+
+/* Divider dot */
+.stat-sep { width: 4px; height: 4px; border-radius: 50%; background: rgba(139,47,201,0.4); }
+
+/* ── CONFIDENCE BAR ── */
+.confidence-wrap { margin-top: 18px; }
+.confidence-label {
+    font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 6px;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.confidence-track {
+    height: 3px; background: rgba(139,47,201,0.12); border-radius: 3px; overflow: hidden;
+}
+.confidence-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--violet), var(--magenta));
+    box-shadow: 0 0 8px rgba(192,38,211,0.5);
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ── WHISPER TEXT ── */
+.oracle-whisper {
+    margin-top: 20px; font-size: 12px;
+    color: rgba(248,244,255,0.35); font-style: italic; text-align: center;
+    letter-spacing: 0.5px;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 480px) {
+    .answers { grid-template-columns: 1fr; }
+    .oracle-card { padding: 36px 24px 28px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Progress -->
+<div class="progress-track">
+    <div class="progress-fill" style="width: {{ progress }}%"></div>
+</div>
+
+<div class="q-counter">
+    Question <span>{{ q_num }}</span>
+</div>
+
+<!-- Oracle Card -->
+<div class="oracle-card">
+
+    <!-- Genie Avatar -->
+    <div class="genie-wrap">
+        <div class="thinking-dot"></div>
+        <div class="thinking-dot"></div>
+        <div class="thinking-dot"></div>
+        <div class="genie-orb">🔮</div>
+    </div>
+
+    <p class="thinking-text">
+        ✦ &nbsp; The Oracle is sensing your condition &nbsp; ✦
+    </p>
+
+    <!-- Question Bubble -->
+    <div class="question-bubble">
+        <p class="question-text">{{ question }}</p>
+    </div>
+
+    <!-- Answer Buttons -->
+    <form method="POST" action="/question" id="answerForm">
+        <div class="answers">
+            <button type="submit" name="answer" value="yes" class="ans-btn ans-yes">
+                <i class="fas fa-check-circle"></i>
+                Yes
+            </button>
+            <button type="submit" name="answer" value="no" class="ans-btn ans-no">
+                <i class="fas fa-times-circle"></i>
+                No
+            </button>
+            <button type="submit" name="answer" value="no" class="ans-btn ans-maybe">
+                <i class="fas fa-question-circle"></i>
+                Not Sure
+            </button>
+        </div>
+    </form>
+
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-item">
+            <div class="stat-num">{{ q_num }}</div>
+            <div class="stat-lbl">Asked</div>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+            <div class="stat-num" style="color:var(--teal);">{{ yes_count }}</div>
+            <div class="stat-lbl">Symptoms Found</div>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+            <div class="stat-num" style="color:var(--magenta);">{{ progress }}%</div>
+            <div class="stat-lbl">Confidence</div>
+        </div>
+    </div>
+
+    <!-- Confidence -->
+    {% if yes_count > 0 %}
+    <div class="confidence-wrap">
+        <div class="confidence-label">
+            <span>Oracle Confidence</span>
+            <span style="color:var(--magenta);">
+                {% set conf = [yes_count * 12, 94] | min %}
+                {{ conf }}%
+            </span>
+        </div>
+        <div class="confidence-track">
+            <div class="confidence-fill" style="width: {% set conf = [yes_count * 12, 94] | min %}{{ conf }}%"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Whisper -->
+    <p class="oracle-whisper" id="whisper">
+        "The Oracle studies your symptoms carefully..."
+    </p>
+
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+const whispers = [
+    "The Oracle senses something forming in the mist...",
+    "Your body speaks — the Oracle listens...",
+    "Ancient patterns are being matched...",
+    "The diagnosis draws closer with each answer...",
+    "The Oracle sees what others cannot...",
+    "Trust the Oracle — it has seen this before...",
+    "The mists are clearing. Keep answering...",
+    "Your symptoms tell a story. The Oracle reads it...",
+    "Something familiar stirs in the Oracle's memory...",
+    "Each answer brings the Oracle closer to truth...",
+];
+document.getElementById('whisper').textContent =
+    '"' + whispers[Math.floor(Math.random() * whispers.length)] + '"';
+
+// Animate buttons on click
+document.querySelectorAll('.ans-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        this.style.transform = 'scale(0.95)';
+        // Flash the orb
+        document.querySelector('.genie-orb').style.boxShadow =
+            '0 0 80px rgba(245,158,11,0.9), 0 0 140px rgba(192,38,211,0.7)';
+        setTimeout(() => {
+            document.querySelector('.genie-orb').style.boxShadow = '';
+        }, 400);
+    });
+});
+</script>
+{% endblock %}
